@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Hệ Thống Tối Ưu Regedit VN</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Orbitron', sans-serif !important;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: #020208;
+            overflow-y: auto;
+            overflow-x: hidden;
+            color: #fff;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px 0;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #0f173a, #03030c, #000);
+            z-index: -2;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #00f0ff, transparent),
+                radial-gradient(2px 2px at 140px 90px, #ff007f, transparent),
+                radial-gradient(1px 1px at 220px 150px, #fff, transparent),
+                radial-gradient(2px 2px at 300px 80px, #00ff88, transparent);
+            animation: cuonSao 20s linear infinite;
+            opacity: 0.4;
+            z-index: -1;
+        }
+
+        @keyframes cuonSao {
+            from { transform: translateY(0); }
+            to { transform: translateY(400px); }
+        }
+
+        /* Hộp thoại xin quyền */
+        .hop-quyen {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .the-quyen {
+            width: 90%;
+            max-width: 360px;
+            background: #0b0f19;
+            border: 2px solid #ff007f;
+            padding: 25px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(255, 0, 127, 0.3);
+        }
+
+        .the-quyen h3 {
+            color: #ff007f;
+            font-size: 20px;
+            margin-bottom: 12px;
+            text-shadow: 0 0 10px rgba(255, 0, 127, 0.5);
+        }
+
+        .the-quyen p {
+            color: #ccc;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .the-quyen button {
+            margin: 0 10px;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .the-quyen .dong-y {
+            background: #00ff88;
+            color: #000;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+        }
+
+        .the-quyen .tu-choi {
+            background: #334;
+            color: #fff;
+        }
+
+        /* Khung chứa chuẩn */
+        .man-hinh {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .an-di {
+            display: none !important;
+        }
+
+        .khung-chua {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(13, 19, 38, 0.85);
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.2);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Khu vực Avatar */
+        .vung-avatar {
+            position: relative;
+            margin-bottom: 20px;
+            width: 116px;
+            height: 116px;
+        }
+
+        .anh-avatar {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #00f0ff;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
+            background: #0a0e1a;
+        }
+
+        .cham-online {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            width: 18px;
+            height: 18px;
+            background: #00ff88;
+            border-radius: 50%;
+            border: 3px solid #0d1326;
+            box-shadow: 0 0 10px #00ff88;
+            z-index: 2;
+        }
+
+        .tieu-de {
+            width: 100%;
+            text-align: center;
+            font-size: 24px;
+            font-weight: 900;
+            margin-bottom: 25px;
+            letter-spacing: 1px;
+            background: linear-gradient(90deg, #fff, #00f0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(0, 240, 255, 0.2);
+        }
+
+        /* KHUNG CHỨA Ô NHẬP KEY CÓ CON MẮT */
+        .cum-nhap-key {
+            position: relative;
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .o-nhap-key {
+            width: 100%;
+            height: 55px;
+            border: 2px solid #1a2440;
+            outline: none;
+            border-radius: 14px;
+            padding: 0 50px 0 20px; /* Nhường chỗ bên phải cho con mắt */
+            font-size: 15px;
+            background: #050914;
+            color: #00f0ff;
+            text-align: center;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+
+        .o-nhap-key:focus {
+            border-color: #00f0ff;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+        }
+
+        /* Nút con mắt định vị tuyệt đối */
+        .nut-an-hien {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 5px;
+            z-index: 5;
+        }
+
+        .nut-an-hien svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: #4e618d; /* Màu mặc định ẩn */
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: 0.2s;
+        }
+
+        .nut-an-hien:hover svg {
+            stroke: #00f0ff; /* Sáng neon khi di chuột hoặc tương tác */
+            filter: drop-shadow(0 0 4px rgba(0, 240, 255, 0.6));
+        }
+
+        .nut-dang-nhap {
+            width: 100%;
+            height: 55px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(90deg, #00f0ff, #0077ff);
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+            box-shadow: 0 4px 15px rgba(0, 240, 255, 0.3);
+            transition: 0.3s;
+        }
+
+        .nut-dang-nhap:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(0, 240, 255, 0.4);
+        }
+
+        .nut-dang-nhap:disabled {
+            background: #2a3142;
+            color: #667;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .thong-tin-admin {
+            width: 100%;
+            margin-top: 25px;
+            text-align: center;
+            font-size: 13px;
+            line-height: 1.8;
+            color: #8fa0c4;
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding-top: 15px;
+        }
+
+        .thong-tin-admin a {
+            color: #00f0ff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        /* BẢNG ĐIỀU KHIỂN CHÍNH */
+        #manHinhChinh {
+            align-items: flex-start;
+        }
+
+        .khu-thong-so {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .vong-tron {
+            width: 95px;
+            height: 95px;
+            border-radius: 50%;
+            border: 3px solid #00f0ff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #070b19;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.15);
+        }
+        
+        .vong-tron:nth-child(2) { border-color: #ff007f; box-shadow: 0 0 15px rgba(255, 0, 127, 0.15); }
+        .vong-tron:nth-child(3) { border-color: #00ff88; box-shadow: 0 0 15px rgba(0, 255, 136, 0.15); }
+
+        .phan-tram {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .vong-tron span {
+            font-size: 10px;
+            margin-top: 4px;
+            color: #8fa0c4;
+        }
+
+        .dong-tinh-nang {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 14px;
+            color: #e1e7f5;
+            gap: 15px;
+        }
+
+        .dong-tinh-nang span {
+            text-align: left;
+            line-height: 1.4;
+        }
+
+        .nut-gat {
+            position: relative;
+            display: inline-block;
+            width: 55px !important;
+            height: 28px !important;
+            flex-shrink: 0;
+        }
+
+        .nut-gat input { display: none; }
+
+        .thanh-truot {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: #222b45;
+            transition: .3s;
+            border-radius: 50px;
+            width: 55px;
+            height: 28px;
+        }
+
+        .thanh-truot:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        .nut-gat input:checked + .thanh-truot {
+            background: #00ff88;
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+        }
+
+        .nut-gat input:checked + .thanh-truot:before {
+            transform: translateX(27px);
+        }
+
+        .hop-chon-game {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        select {
+            width: 100%;
+            height: 48px;
+            border: 1px solid #222b45;
+            outline: none;
+            border-radius: 12px;
+            padding: 0 15px;
+            font-size: 14px;
+            background: #0d1326;
+            color: white;
+            cursor: pointer;
+        }
+
+        .thanh-tai {
+            margin-top: 20px;
+            width: 100%;
+            height: 6px;
+            background: #111827;
+            border-radius: 50px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .vach-tien-trinh {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #00f0ff, #00ff88);
+            transition: 0.2s;
+        }
+
+        .trang-thai {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 13px;
+            color: #00ff88;
+            display: none;
+        }
+
+        .khung-lenh {
+            width: 100%;
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #00ff88;
+            background: #040811;
+            color: #00ff88;
+            font-size: 11px;
+            font-family: monospace !important;
+            display: none;
+        }
+
+        .tieu-de-khung-lenh {
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+            padding-bottom: 4px;
+        }
+
+        .cum-nut-bam {
+            width: 100%;
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        .cum-nut-bam button {
+            flex: 1;
+            height: 50px;
+            border: none;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .nut-mo {
+            background: #1f293d;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .nut-tat {
+            background: #ff2a2a;
+            box-shadow: 0 4px 15px rgba(255, 42, 42, 0.2);
+        }
+
+        .nut-kich-hoat {
+            background: #00ff88 !important;
+            color: black !important;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+
+<div id="hopThoaiQuyen" class="hop-quyen">
+    <div class="the-quyen">
+        <h3>⚡ TỐI ƯU HÓA HỆ THỐNG</h3>
+        <p>Cho phép ứng dụng chạy dưới nền để duy trì hiệu năng tối đa khi chơi game?</p>
+        <button class="dong-y" onclick="choPhepUngDung()">CÓ</button>
+        <button class="tu-choi" onclick="tuChoiUngDung()">KHÔNG</button>
+    </div>
+</div>
+
+<div class="man-hinh" id="manHinhDangNhap">
+    <div class="khung-chua">
+        <div class="vung-avatar">
+            <img class="anh-avatar" src="https://sf-static.upanhlaylink.com/img/image_20260702541d74d4aa241030cd3a3967a691e145.jpg" alt="Avatar">
+            <div class="cham-online"></div>
+        </div>
+
+        <div class="tieu-de">DEV DMT REGEDIT HEADLOCK V2 </div>
+        
+        <div class="cum-nhap-key">
+            <input type="password" id="maKey" class="o-nhap-key" placeholder="NHẬP KEY XÁC THỰC">
+            <button class="nut-an-hien" type="button" onclick="chuyenDoiAnHienKey()" title="Ẩn/Hiện mã key">
+                <svg id="iconConMat" viewBox="0 0 24 24">
+                    <path id="duongMat" d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line id="gachCheo" x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+            </button>
+        </div>
+
+        <button class="nut-dang-nhap" id="nutDangNhap" onclick="dangNhap()">ĐĂNG NHẬP HỆ THỐNG MENU </button>
+
+        <div class="thong-tin-admin">
+           👨‍💼 Quản Trị Viên: DEV DMT REGEDIT VIET NAM<br>
+           💬 Mua File VIP Liên Hệ Zalo: <a href="tel:0388891575">0388891575</a><br>
+           📺 Kênh Youtube: <a href="https://youtube.com/@dotan67ag" target="_blank">Đăng ký kênh </a><br>
+           👥Cộng Đồng Zalo: <a href="https://zalo.me/g/ipasoiohzsyldvymzd5v" target="_blank" rel="noopener noreferrer">Vào Nhóm Giao Lưu</a>
+        </div>
+    </div>
+</div>
+
+<div class="man-hinh an-di" id="manHinhChinh">
+    <div class="khung-chua">
+        <div class="tieu-de">BẢNG ĐIỀU KHIỂN
+        MENU VIP</div>
+        
+        <div class="khu-thong-so">
+            <div class="vong-tron"><div class="phan-tram" id="chiSoCpu">26%</div><span>CPU</span></div>
+            <div class="vong-tron"><div class="phan-tram" id="chiSoRam">56%</div><span>RAM</span></div>
+            <div class="vong-tron"><div class="phan-tram" id="chiSoNet">63%</div><span>MẠNG</span></div>
+        </div>
+
+        <div class="dong-tinh-nang"><span>🎯 TỰ ĐỘNG KHÓA MỤC TIÊU (AIMLOCK)</span><label class="nut-gat"><input type="checkbox"><span class="thanh-truot"></span></label></div>
+        <div class="dong-tinh-nang"><span>🚀 GIẢI PHÓNG RAM CẤP TỐC (SIÊU MƯỢT)</span><label class="nut-gat"><input type="checkbox"><span class="thanh-truot"></span></label></div>
+        <div class="dong-tinh-nang"><span>💀 BÁM ĐẦU CYBERPLUS (BÁM CỰC MẠNH)</span><label class="nut-gat"><input type="checkbox"><span class="thanh-truot"></span></label></div>
+        <div class="dong-tinh-nang"><span>⚙ CỐ ĐỊNH TÂM (KHÔNG RUNG NHẸ TÂM)</span><label class="nut-gat"><input type="checkbox"><span class="thanh-truot"></span></label></div>
+        <div class="dong-tinh-nang"><span>⚡ TỐI ƯU CẤU HÌNH (BUFF MÀN DPI)</span><label class="nut-gat"><input type="checkbox"><span class="thanh-truot"></span></label></div>
+        <div class="dong-tinh-nang"><span>☠️GHIM TÂM VÀO ĐẦU (GHIM ĐẦU)</span><label class="nut-gat"><input type="checkbox"><span class="thanh-truot"></span></label></div>
+        <div class="dong-tinh-nang"><span>🛡 CHỐNG KHÓA TÀI KHOẢN (ANTIBAN)</span><label class="nut-gat"><input type="checkbox" checked><span class="thanh-truot"></span></label></div>
+
+        <div class="hop-chon-game">
+            <select id="luaChonGame">
+                <option>Phiên Bản: Free Fire Thường</option>
+                <option>Phiên Bản: Free Fire Max</option>
+            </select>
+        </div>
+
+        <div class="thanh-tai" id="thanhTai"><div class="vach-tien-trinh" id="vachTienTrinh"></div></div>
+        <div class="trang-thai" id="dongTrangThai">Đang chuẩn bị bộ nhớ dữ liệu game...</div>
+        
+        <div class="khung-lenh"><div class="tieu-de-khung-lenh">📜 Nhật Ký Hệ Thống (Terminal)</div><div id="dongLenhGia"></div></div>
+
+        <div class="cum-nut-bam">
+            <button class="nut-mo" onclick="batDauNapFile()">BẬT (ON)</button>
+            <button class="nut-tat" onclick="xoaCauHinhFile()">TỐI (OFF)</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const CauHinhKeyAuth = {
+    name: "dmt",
+    ownerid: "B4z0of3zN3",
+    version: "1.0",
+    url: "https://keyauth.win/api/1.3/"
+};
+
+window.keyauth_session = "";
+
+window.onload = function() {
+    let nutDangNhap = document.getElementById("nutDangNhap");
+    nutDangNhap.disabled = true;
+    nutDangNhap.innerHTML = "ĐANG KẾT NỐI SERVER...";
+
+    const duLieuForm = new FormData();
+    duLieuForm.append("type", "init");
+    duLieuForm.append("name", CauHinhKeyAuth.name);
+    duLieuForm.append("ownerid", CauHinhKeyAuth.ownerid);
+    duLieuForm.append("version", CauHinhKeyAuth.version);
+
+    fetch(CauHinhKeyAuth.url, {
+        method: "POST",
+        body: duLieuForm
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.success) {
+            window.keyauth_session = data.sessionid; 
+            nutDangNhap.disabled = false;
+            nutDangNhap.innerHTML = "ĐĂNG NHẬP HỆ THỐNG MENU";
+        } else {
+            alert("Lỗi cấu hình hệ thống: " + data.message);
+            nutDangNhap.innerHTML = "LỖI KẾT NỐI";
+        }
+    })
+    .catch(err => {
+        alert("Không thể kết nối đến máy chủ xác thực. Vui lòng kiểm tra internet!");
+        nutDangNhap.innerHTML = "THỬ LẠI KẾT NỐI";
+        nutDangNhap.disabled = false;
+    });
+};
+
+/* HÀM XỬ LÝ ẨN HIỆN KEY VÀ THAY ĐỔI MẮT SVG */
+function chuyenDoiAnHienKey() {
+    let oNhapKey = document.getElementById("maKey");
+    let iconConMat = document.getElementById("iconConMat");
+    let duongMat = document.getElementById("duongMat");
+    let gachCheo = document.getElementById("gachCheo");
+
+    if (oNhapKey.type === "password") {
+        // Chuyển sang hiện chữ công khai
+        oNhapKey.type = "text";
+        iconConMat.querySelector("svg");
+        iconConMat.style.stroke = "#00f0ff"; // Đổi màu sáng neon khi mở mắt
+        
+        // Cập nhật tọa độ SVG để biến thành con mắt đang mở to
+        duongMat.setAttribute("d", "M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z");
+        // Vẽ thêm tròng mắt tròn ở giữa
+        duongMat.innerHTML += '<circle id="trongMat" cx="12" cy="12" r="3"></circle>';
+        // Ẩn dấu gạch chéo đi
+        gachCheo.style.display = "none";
+    } else {
+        // Quay trở về chế độ ẩn mật khẩu
+        oNhapKey.type = "password";
+        iconConMat.style.stroke = "#4e618d";
+        
+        // Trả lại hình dáng con mắt nhắm kèm gạch chéo ban đầu
+        duongMat.setAttribute("d", "M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24");
+        let trongMat = document.getElementById("trongMat");
+        if(trongMat) trongMat.remove();
+        gachCheo.style.display = "block";
+    }
+}
+
+function dangNhap(){
+    let keyInput = document.getElementById("maKey").value.trim();
+    let nutDangNhap = document.getElementById("nutDangNhap");
+
+    if(!keyInput){
+        alert("⚠️ Vui lòng nhập mã Key xác thực của bạn vào ô trống!");
+        return;
+    }
+
+    if(!window.keyauth_session){
+        alert("⚠️ Đang thiết lập kết nối an toàn với máy chủ, vui lòng đợi tí nhé!");
+        return;
+    }
+
+    nutDangNhap.disabled = true;
+    nutDangNhap.innerHTML = "ĐANG KIỂM TRA KEY...";
+
+    const duLieuForm = new FormData();
+    duLieuForm.append("type", "license");
+    duLieuForm.append("key", keyInput);
+    duLieuForm.append("sessionid", window.keyauth_session);
+    duLieuForm.append("name", CauHinhKeyAuth.name);
+    duLieuForm.append("ownerid", CauHinhKeyAuth.ownerid);
+
+    fetch(CauHinhKeyAuth.url, {
+        method: "POST",
+        body: duLieuForm
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.success){
+            document.getElementById("manHinhDangNhap").classList.add("hidden", "an-di");
+            document.getElementById("manHinhChinh").classList.remove("an-di");
+        } else {
+            alert("⚠️ Xác thực thất bại key sai hoặc đã hết hạn vui lòng liên hệ admin để lấy key: " + data.message);
+            nutDangNhap.disabled = false;
+            nutDangNhap.innerHTML = "ĐĂNG NHẬP HỆ THỐNG MENU";
+        }
+    })
+    .catch(err => {
+        alert("Có lỗi bất ngờ xảy ra khi kết nối dữ liệu!");
+        nutDangNhap.disabled = false;
+        nutDangNhap.innerHTML = "ĐĂNG NHẬP HỆ THỐNG MENU";
+    });
+}
+
+function batDauNapFile(){
+    let thanhTai = document.getElementById("thanhTai");
+    let vachTienTrinh = document.getElementById("vachTienTrinh");
+    let dongTrangThai = document.getElementById("dongTrangThai");
+
+    thanhTai.style.display = "block";
+    dongTrangThai.style.display = "block";
+    dongTrangThai.innerHTML = "Đang tải tệp tin cấu hình Regedit vào bộ nhớ game ▶️...";
+
+    let phanTramRanh = 0;
+    let boDem = setInterval(() => {
+        phanTramRanh += 5;
+        vachTienTrinh.style.width = phanTramRanh + "%";
+        if(phanTramRanh >= 100){
+            clearInterval(boDem);
+            dongTrangThai.innerHTML = "Ghi đè dữ liệu Regedit thành công! ✔";
+        }
+    }, 120);
+}
+
+function xoaCauHinhFile(){
+    document.querySelectorAll('input[type="checkbox"]').forEach(e => {
+        e.checked = false;
+    });
+    document.getElementById("vachTienTrinh").style.width = "0%";
+    document.getElementById("thanhTai").style.display = "none";
+    document.getElementById("dongTrangThai").style.display = "none";
+}
+
+setInterval(() => {
+    document.getElementById("chiSoCpu").innerText = Math.floor(Math.random() * 40 + 20) + "%";
+    document.getElementById("chiSoRam").innerText = Math.floor(Math.random() * 30 + 50) + "%";
+    document.getElementById("chiSoNet").innerText = Math.floor(Math.random() * 40 + 60) + "ms";
+}, 2000);
+
+document.querySelector(".nut-mo").addEventListener("click", function(){
+    this.classList.add("nut-kich-hoat");
+    document.querySelector(".nut-tat").classList.remove("nut-kich-hoat");
+    document.querySelector(".khung-lenh").style.display = "block";
+    
+    let nhậtKý = document.getElementById("dongLenhGia");
+    nhậtKý.innerHTML = "";
+    let cacDongLenh = [
+        ">[HỆ THỐNG] Đang tải mã nguồn cốt lõi...", 
+        ">[KẾT NỐI] Đang tối ưu đường truyền băng thông...", 
+        ">[REGEDIT] Đang đọc phân vùng file obb/data...", 
+        ">[THÀNH CÔNG] Đã kích hoạt toàn bộ tính năng vip!"
+    ];
+    let index = 0;
+    let chayChu = setInterval(() => {
+        if(index >= cacDongLenh.length) { clearInterval(chayChu); return; }
+        nhậtKý.innerHTML += cacDongLenh[index] + "<br>";
+        index++;
+    }, 700);
+});
+
+document.querySelector(".nut-tat").addEventListener("click", function(){
+    this.classList.add("nut-kich-hoat");
+    document.querySelector(".nut-mo").classList.remove("nut-kich-hoat");
+    document.querySelector(".khung-lenh").style.display = "none";
+});
+
+function choPhepUngDung(){
+    document.getElementById("hopThoaiQuyen").style.display = "none";
+}
+function tuChoiUngDung(){
+    location.reload();
+}
+</script>
+
+</body>
+</html>
